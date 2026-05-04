@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seven Months — For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Cormorant+SC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --ink: #e8ddd0;
+    --ink-dim: rgba(232,221,208,0.5);
+    --ink-faint: rgba(232,221,208,0.2);
+    --gold: #c9a96e;
+    --gold-dim: rgba(201,169,110,0.4);
+    --teal: #7ecec4;
+    --teal-dim: rgba(126,206,196,0.3);
+    --deep: #03111e;
+    --mid: #071e30;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  canvas#bg {
+    position: fixed;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 2rem 8rem;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 0;
+    opacity: 0;
+    animation: fadeUp 1.8s ease 0.3s forwards;
+  }
+
+  .header .eyebrow {
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.75rem;
+    font-weight: 300;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .header h1 {
+    font-size: clamp(3.5rem, 10vw, 6.5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .header h1 em {
+    font-style: normal;
+    color: var(--teal);
+    display: block;
+    font-size: 0.6em;
+    font-family: 'Cormorant SC', serif;
+    letter-spacing: 0.25em;
+    margin-top: 0.3em;
+  }
+
+  .header .tagline {
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--ink-dim);
+    max-width: 380px;
+    line-height: 1.8;
+  }
+
+  .scroll-hint {
+    margin-top: 4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-faint);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    font-family: 'Cormorant SC', serif;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+  }
+
+  /* ── SECTION SHARED ── */
+  .section {
+    padding: 5rem 0;
+    border-top: 1px solid var(--ink-faint);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s ease, transform 1.2s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-label {
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.45em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  /* ── LETTER ── */
+  .letter p {
+    font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+    font-weight: 300;
+    line-height: 2;
+    color: var(--ink);
+    margin-bottom: 1.8rem;
+  }
+
+  .letter p:first-of-type::first-letter {
+    font-size: 3.5rem;
+    font-weight: 400;
+    float: left;
+    line-height: 0.85;
+    margin-right: 0.1em;
+    margin-top: 0.1em;
+    color: var(--gold);
+  }
+
+  .letter .highlight {
+    color: var(--teal);
+    font-style: italic;
+  }
+
+  /* ── THINGS I LOVE ── */
+  .loves-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .love-item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1.2rem;
+    align-items: start;
+    padding: 1.5rem;
+    border: 1px solid var(--ink-faint);
+    border-left: 2px solid var(--gold-dim);
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.4s, background 0.4s;
+  }
+
+  .love-item:hover {
+    border-left-color: var(--gold);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .love-num {
+    font-family: 'Cormorant SC', serif;
+    font-size: 1.8rem;
+    color: var(--gold-dim);
+    font-weight: 300;
+    line-height: 1;
+    padding-top: 0.1rem;
+  }
+
+  .love-text h3 {
+    font-size: 1rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .love-text p {
+    font-size: 0.9rem;
+    color: var(--ink-dim);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── PROMISES ── */
+  .promises {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .promise {
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid var(--ink-faint);
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    transition: background 0.3s;
+  }
+
+  .promise:hover { background: rgba(126,206,196,0.04); }
+
+  .promise-icon {
+    color: var(--teal);
+    font-size: 0.7rem;
+    flex-shrink: 0;
+    margin-top: 0.3rem;
+  }
+
+  .promise p {
+    font-size: 1.05rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* ── CLOSING ── */
+  .closing {
+    text-align: center;
+    padding: 6rem 0 2rem;
+  }
+
+  .closing .ornament {
+    display: block;
+    color: var(--gold-dim);
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    letter-spacing: 0.5em;
+  }
+
+  .closing h2 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .closing .sig {
+    font-family: 'Cormorant SC', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+  }
+
+  .closing .date {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+    font-style: italic;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ── DIVIDER ── */
+  .ornament-divider {
+    text-align: center;
+    color: var(--gold-dim);
+    font-size: 0.9rem;
+    letter-spacing: 0.6em;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 500px) {
+    main { padding: 0 1.2rem 6rem; }
+    .love-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    .love-num { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div class="grain"></div>
+
+<main>
+
+  <!-- HEADER -->
+  <header class="header">
+    <p class="eyebrow">11 · 05 · 2025 &nbsp;—&nbsp; Seven Months</p>
+    <h1>
+      my favourite<br>kind of home
+      <em>for Akansha</em>
+    </h1>
+    <p class="tagline">seven months of the softest, most important thing I have ever been a part of</p>
+    <div class="scroll-hint">read on</div>
+  </header>
+
+  <!-- LETTER -->
+  <section class="section letter">
+    <p class="section-label">A letter</p>
+    <p>
+      Seven months ago I did not know how much my life was about to change. Not in a loud way — in the quiet, slow way that the tide changes the shape of a shore. You came in like that. Steady, warm, constant. And now I cannot quite remember what stillness felt like before it had your name in it.
+    </p>
+    <p>
+      You are the person who makes me want to be softer. When you are sweet with me, when your voice goes gentle and kind, I feel like the world has decided to be on my side for a little while. When you comfort me you do not make it complicated. You just <span class="highlight">stay</span> — and that, without you knowing it, is the most generous thing anyone has ever given me.
+    </p>
+    <p>
+      And yes — I will fully admit — <span class="highlight">I love it when you get jealous.</span> Not because I want to worry you, but because in those moments you remind me that you chose me and you mean it. That is not nothing. That is everything.
+    </p>
+    <p>
+      Seven months is not long. But it is long enough to know that what we have is real and worth every mile of distance between us.
+    </p>
+  </section>
+
+  <div class="ornament-divider">· · ·</div>
+
+  <!-- THINGS I LOVE -->
+  <section class="section">
+    <p class="section-label">Things I carry with me</p>
+    <div class="loves-grid">
+      <div class="love-item">
+        <span class="love-num">I</span>
+        <div class="love-text">
+          <h3>The way you go sweet on me</h3>
+          <p>When your voice changes and you get kind and gentle with me — I think that is what safety sounds like. I want to hear it for a very long time.</p>
+        </div>
+      </div>
+      <div class="love-item">
+        <span class="love-num">II</span>
+        <div class="love-text">
+          <h3>When you get a little jealous</h3>
+          <p>It tells me you are paying attention. That you care enough to feel it. I find that more endearing than you probably intend.</p>
+        </div>
+      </div>
+      <div class="love-item">
+        <span class="love-num">III</span>
+        <div class="love-text">
+          <h3>How you comfort me</h3>
+          <p>You never overcomplicate it. You just show up and stay. That simplicity is rare. I do not take it for granted.</p>
+        </div>
+      </div>
+      <div class="love-item">
+        <span class="love-num">IV</span>
+        <div class="love-text">
+          <h3>Your love for the ocean</h3>
+          <p>I see the world differently now when I look at water. I see it as something that belongs a little to you — and so I want to take you to every coast, every shore, every sea that would make your eyes light up.</p>
+        </div>
+      </div>
+      <div class="love-item">
+        <span class="love-num">V</span>
+        <div class="love-text">
+          <h3>Your dreams</h3>
+          <p>I do not just love you. I believe in you. Whatever you are building toward, I want to be somewhere in that picture — cheering, helping, making it easier.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ornament-divider">· · ·</div>
+
+  <!-- PROMISES -->
+  <section class="section">
+    <p class="section-label">Seven promises for seven months</p>
+    <div class="promises">
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise to keep showing up, even across the distance, even when it is hard.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise to take you to the ocean — as many oceans as this life will allow.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise to be someone your dreams are safe around.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise to always come to you when things feel heavy, not carry it alone.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise that when you are sweet with me, I will never stop noticing it.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise to never stop choosing you, the way you choose me.</p>
+      </div>
+      <div class="promise">
+        <span class="promise-icon">◈</span>
+        <p>I promise that seven months is not a finish line. It is just the beginning of the count.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing section">
+    <span class="ornament">— ✦ —</span>
+    <h2>"I love you more<br>than I know how<br>to say properly."</h2>
+    <p class="sig">SOL</p>
+    <p class="date">May 11, 2025 · Seven Months</p>
+  </section>
+
+</main>
+
+<script>
+// Ocean canvas background
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function rand(a, b) { return Math.random() * (b - a) + a; }
+
+class Dot {
+  constructor() { this.reset(true); }
+  reset(init) {
+    this.x = rand(0, W);
+    this.y = init ? rand(0, H) : H + 5;
+    this.r = rand(0.4, 1.8);
+    this.vy = rand(-0.15, -0.4);
+    this.vx = rand(-0.08, 0.08);
+    this.t = rand(0, Math.PI * 2);
+    this.ts = rand(0.01, 0.03);
+    this.baseAlpha = rand(0.15, 0.5);
+    const h = rand(160, 210);
+    this.color = `hsla(${h}, 65%, 70%, `;
+  }
+  step() {
+    this.t += this.ts;
+    this.y += this.vy;
+    this.x += this.vx + Math.sin(this.t) * 0.15;
+    this.a = this.baseAlpha * (0.6 + 0.4 * Math.sin(this.t));
+    if (this.y < -5) this.reset(false);
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = this.color + this.a + ')';
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Dot());
+
+let t = 0;
+(function loop() {
+  t += 0.006;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#03111e');
+  g.addColorStop(0.5, '#050f1c');
+  g.addColorStop(1, '#071a2c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  // subtle light rays
+  for (let i = 0; i < 4; i++) {
+    const rx = W * (0.15 + i * 0.25) + Math.sin(t * 0.25 + i * 1.2) * 25;
+    const gr = ctx.createLinearGradient(rx, 0, rx, H * 0.6);
+    gr.addColorStop(0, 'rgba(126,206,196,0.025)');
+    gr.addColorStop(1, 'rgba(126,206,196,0)');
+    ctx.beginPath();
+    ctx.moveTo(rx - 20, 0);
+    ctx.lineTo(rx + 20, 0);
+    ctx.lineTo(rx + 50, H * 0.6);
+    ctx.lineTo(rx - 10, H * 0.6);
+    ctx.fillStyle = gr;
+    ctx.fill();
+  }
+
+  particles.forEach(p => { p.step(); p.draw(); });
+  requestAnimationFrame(loop);
+})();
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
